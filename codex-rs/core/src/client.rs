@@ -183,6 +183,7 @@ fn reasoning_effort_for_request(
 ) -> ReasoningEffortConfig {
     let effort = match effort {
         ReasoningEffortConfig::Ultra => ultra_reasoning_effort.clone(),
+        ReasoningEffortConfig::Persistent => ReasoningEffortConfig::Custom("disabled".into()),
         effort => effort,
     };
     if (model.starts_with("gpt-6-astra") || model.ends_with(".gpt-6-astra"))

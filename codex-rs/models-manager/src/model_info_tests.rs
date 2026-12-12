@@ -146,6 +146,8 @@ fn base_instruction_override_is_literal_and_preserves_catalog_messages() {
         auto_compact_fallback_buffer_tokens: 64,
     };
     model.model_messages = Some(ModelMessages {
+        persistent_turn_budget: None,
+        persistent_instructions: None,
         instructions_template: Some("template".to_string()),
         instructions_variables: Some(ModelInstructionsVariables {
             personality_default: Some("default".to_string()),
@@ -169,6 +171,8 @@ fn base_instruction_override_is_literal_and_preserves_catalog_messages() {
     assert_eq!(
         updated.model_messages,
         Some(ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: Some(override_instructions.to_string()),
             instructions_variables: None,
             approvals: Some(approvals),
@@ -195,6 +199,8 @@ fn disabled_personality_bakes_default_and_preserves_catalog_approval_messages() 
         unless_trusted: None,
     };
     model.model_messages = Some(ModelMessages {
+        persistent_turn_budget: None,
+        persistent_instructions: None,
         instructions_template: Some("before {{ personality }} after".to_string()),
         instructions_variables: Some(ModelInstructionsVariables {
             personality_default: Some("default".to_string()),
@@ -218,6 +224,8 @@ fn disabled_personality_bakes_default_and_preserves_catalog_approval_messages() 
     assert_eq!(
         updated.model_messages,
         Some(ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: Some("before default after".to_string()),
             instructions_variables: None,
             approvals: Some(approvals),
@@ -244,6 +252,8 @@ fn disabled_personality_uses_plain_base_instructions_for_local_personality_model
         assert_eq!(
             updated.model_messages,
             Some(ModelMessages {
+                persistent_turn_budget: None,
+                persistent_instructions: None,
                 instructions_template: Some(BASE_INSTRUCTIONS.to_string()),
                 instructions_variables: None,
                 approvals: None,
@@ -284,6 +294,8 @@ fn personality_none_strips_catalog_instruction_sources_through_the_next_h1() {
     for (instructions, expected) in cases {
         let mut model = model_info_from_slug("unknown-model");
         model.model_messages = Some(ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: Some(instructions.to_string()),
             instructions_variables: None,
             approvals: None,

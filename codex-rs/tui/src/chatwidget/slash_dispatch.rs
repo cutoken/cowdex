@@ -283,6 +283,7 @@ impl ChatWidget {
                     .counter("codex.thread.rename", /*inc*/ 1, &[]);
                 self.show_rename_prompt();
             }
+            SlashCommand::Persistent => self.toggle_persistent_effort(),
             SlashCommand::Model => {
                 self.open_model_popup();
                 self.defer_input_until_settings_applied();
@@ -1144,6 +1145,7 @@ impl ChatWidget {
             | SlashCommand::Init
             | SlashCommand::Compact
             | SlashCommand::Review
+            | SlashCommand::Persistent
             | SlashCommand::Model
             | SlashCommand::Personality
             | SlashCommand::Plan

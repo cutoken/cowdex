@@ -666,6 +666,9 @@ impl Session {
             use_model_token_budget_defaults,
             &model_info,
         );
+        if per_turn_config.model_reasoning_effort == Some(ReasoningEffortConfig::Persistent) {
+            super::time_reminder::apply_persistent_defaults(&mut per_turn_config);
+        }
         per_turn_config.service_tier = get_service_tier(
             per_turn_config.service_tier,
             per_turn_config.features.enabled(Feature::FastMode),

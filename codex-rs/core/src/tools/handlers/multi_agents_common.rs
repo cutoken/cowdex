@@ -40,7 +40,7 @@ fn astra_boss_reasoning_effort(effort: Option<&ReasoningEffort>) -> ReasoningEff
         | Some(ReasoningEffort::XHigh)
         | Some(ReasoningEffort::Max)
         | Some(ReasoningEffort::Ultra)
-        | Some(ReasoningEffort::Custom(_)) => ReasoningEffort::High,
+        | Some(ReasoningEffort::Persistent | ReasoningEffort::Custom(_)) => ReasoningEffort::High,
         Some(ReasoningEffort::None)
         | Some(ReasoningEffort::Minimal)
         | Some(ReasoningEffort::Low)

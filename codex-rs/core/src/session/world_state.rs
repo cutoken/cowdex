@@ -16,6 +16,7 @@ use crate::context::world_state::ModelInstructionsState;
 use crate::context::world_state::MultiAgentModeState;
 use crate::context::world_state::MultiAgentUsageHintState;
 use crate::context::world_state::PermissionsState;
+use crate::context::world_state::PersistentModeState;
 use crate::context::world_state::PersonalityState;
 use crate::context::world_state::PluginsInstructionsState;
 use crate::context::world_state::RealtimeState;
@@ -201,6 +202,69 @@ impl Session {
                     .model_messages
                     .as_ref()
                     .and_then(|messages| messages.collaboration_modes.as_ref()),
+            ));
+        }
+        if !crate::guardian::is_guardian_reviewer_source(&turn_context.session_source) {
+            let budget = step_context
+                .model_info
+                .model_messages
+                .as_ref()
+                .and_then(|messages| messages.persistent_turn_budget.as_ref())
+                .filter(|_| {
+                    !turn_context.session_source.is_non_root_agent()
+                        && step_context.reasoning_effort
+                            == Some(codex_protocol::openai_models::ReasoningEffort::Persistent)
+                });
+            let mut budget_state = crate::context::world_state::PersistentBudget::default();
+            if let Some(budget) = budget {
+                struct BudgetAnchor(chrono::DateTime<chrono::Utc>);
+                let now = self
+                    .services
+                    .time_provider
+                    .current_time(self.thread_id)
+                    .await
+                    .map_err(|err| {
+                        CodexErr::Fatal(format!("failed to read current time: {err:#}"))
+                    })?;
+                let mut anchor = turn_context
+                    .extension_data
+                    .get_or_init(|| BudgetAnchor(now))
+                    .0;
+                if let Some(interval) = budget.refresh_interval_seconds.filter(|s| *s > 0)
+                    && (now - anchor).num_seconds() >= i64::from(interval)
+                {
+                    anchor = now;
+                    turn_context.extension_data.insert(BudgetAnchor(now));
+                }
+                let deadline = anchor
+                    .checked_add_signed(chrono::TimeDelta::seconds(i64::from(
+                        budget.budget_seconds,
+                    )))
+                    .ok_or_else(|| CodexErr::Fatal("persistent deadline is out of range".into()))?;
+                budget_state = crate::context::world_state::PersistentBudget::new(
+                    &turn_context.sub_id,
+                    budget,
+                    &crate::context::CurrentTimeReminder::new(deadline).formatted_time(),
+                );
+            }
+            if !turn_context.session_source.is_non_root_agent() {
+                world_state.add_section(budget_state);
+            }
+            let send_user_message_async_available =
+                !turn_context.session_source.is_non_root_agent()
+                    && step_context
+                        .model_info
+                        .experimental_supported_tools
+                        .iter()
+                        .any(|tool| tool == "send_user_message_async");
+            world_state.add_section(PersistentModeState::new(
+                step_context.reasoning_effort.as_ref(),
+                step_context
+                    .model_info
+                    .model_messages
+                    .as_ref()
+                    .and_then(|messages| messages.persistent_instructions.as_deref()),
+                send_user_message_async_available,
             ));
         }
         if turn_context.config.include_environment_context {

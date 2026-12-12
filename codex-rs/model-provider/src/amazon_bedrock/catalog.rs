@@ -65,6 +65,12 @@ pub(crate) fn static_model_catalog() -> ModelsResponse {
 pub(crate) fn normalize_bedrock_catalog(mut catalog: ModelsResponse) -> ModelsResponse {
     for model in &mut catalog.models {
         // Amazon Bedrock currently only supports the implicit "default" tier for GPT models.
+        model
+            .supported_reasoning_levels
+            .retain(|level| level.effort != ReasoningEffort::Persistent);
+        model
+            .input_modalities
+            .retain(|modality| *modality != codex_protocol::openai_models::InputModality::Audio);
         model.additional_speed_tiers.clear();
         model.service_tiers.clear();
         model.default_service_tier = None;

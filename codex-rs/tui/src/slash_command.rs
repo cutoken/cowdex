@@ -13,6 +13,7 @@ pub enum SlashCommand {
     // DO NOT ALPHA-SORT! Enum order is presentation order in the popup, so
     // more frequently used commands should be listed first.
     Model,
+    Persistent,
     #[strum(to_string = "worker", serialize = "boss")]
     Boss,
     #[strum(serialize = "limit_agents")]
@@ -123,6 +124,7 @@ impl SlashCommand {
             SlashCommand::Stop => "stop all background terminals",
             SlashCommand::MemoryDrop => "DO NOT USE",
             SlashCommand::MemoryUpdate => "DO NOT USE",
+            SlashCommand::Persistent => "toggle Persistent reasoning for this session",
             SlashCommand::Model => "choose what model and reasoning effort to use",
             SlashCommand::LimitAgents => {
                 "set session concurrency with /limit_agents N (includes main)"
@@ -238,6 +240,7 @@ impl SlashCommand {
             | SlashCommand::Boss
             | SlashCommand::LimitAgents
             | SlashCommand::Resume
+            | SlashCommand::Persistent
             | SlashCommand::Model
             | SlashCommand::Personality
             | SlashCommand::Permissions

@@ -1825,6 +1825,8 @@ mod tests {
         let catalog_template = "Catalog Guardian template:\n{{ tenant_policy_config }}";
         parent_config.guardian_policy_config = Some(managed_policy.to_string());
         let model_messages = ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: None,
             instructions_variables: None,
             approvals: None,
@@ -1860,6 +1862,8 @@ mod tests {
     async fn guardian_review_session_config_preserves_explicit_empty_catalog_policy() {
         let parent_config = crate::config::test_config().await;
         let model_messages = ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: None,
             instructions_variables: None,
             approvals: None,
@@ -1903,6 +1907,8 @@ mod tests {
         let parent_config = crate::config::test_config().await;
         let catalog_policy = "Use the catalog Guardian policy.";
         let model_messages = ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: None,
             instructions_variables: None,
             approvals: None,

@@ -191,6 +191,7 @@ pub(crate) fn resolve_usage_hints(
                 ReasoningEffort::XHigh
                 | ReasoningEffort::Max
                 | ReasoningEffort::Ultra
+                | ReasoningEffort::Persistent
                 | ReasoningEffort::Custom(_) => "xhigh",
             };
             text.push_str("\n\n");

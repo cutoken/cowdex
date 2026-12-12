@@ -3270,6 +3270,23 @@ async fn astra_reasoning_selection_popups_snapshot() {
 }
 
 #[tokio::test]
+async fn persistent_command_restores_previous_effort() {
+    let (mut chat, mut rx, _) = make_chatwidget_manual(Some("gpt-6.3-astra")).await;
+    chat.set_reasoning_effort(Some(ReasoningEffortConfig::High));
+    chat.toggle_persistent_effort();
+    assert!(std::iter::from_fn(|| rx.try_recv().ok()).any(|ev| matches!(
+        ev,
+        AppEvent::UpdateReasoningEffort(Some(ReasoningEffortConfig::Persistent))
+    )));
+    chat.set_reasoning_effort(Some(ReasoningEffortConfig::Persistent));
+    chat.toggle_persistent_effort();
+    assert!(std::iter::from_fn(|| rx.try_recv().ok()).any(|ev| matches!(
+        ev,
+        AppEvent::UpdateReasoningEffort(Some(ReasoningEffortConfig::High))
+    )));
+}
+
+#[tokio::test]
 async fn model_reasoning_selection_popup_snapshot() {
     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(Some("gpt-5.4")).await;
 
@@ -3289,6 +3306,12 @@ async fn model_reasoning_selection_popup_snapshot() {
         .push(ReasoningEffortPreset {
             effort: ReasoningEffortConfig::Ultra,
             description: "Ultra reasoning".to_string(),
+        });
+    preset
+        .supported_reasoning_efforts
+        .push(ReasoningEffortPreset {
+            effort: ReasoningEffortConfig::Persistent,
+            description: "Continue working until put to sleep".to_string(),
         });
     chat.open_reasoning_popup(preset);
 

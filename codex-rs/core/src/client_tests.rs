@@ -342,6 +342,7 @@ fn astra_requests_allow_higher_efforts_with_or_without_ultra() {
                 | ReasoningEffort::Minimal
                 | ReasoningEffort::Low
                 | ReasoningEffort::Medium
+                | ReasoningEffort::Persistent
                 | ReasoningEffort::Custom(_) => ReasoningEffort::Medium,
             },
         );

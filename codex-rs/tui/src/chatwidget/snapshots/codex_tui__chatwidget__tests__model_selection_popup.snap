@@ -5,14 +5,16 @@ expression: popup
   Select Model and Effort
   Access legacy models by running codex -m <model_name> or in your config.toml
 
-› 1. gpt-6.1-sol (current)  Latest workhorse model for coding and everyday
-                            work.
-  2. gpt-6-astra            Frontier intelligence for the most demanding work.
-  3. gpt-6-sol              Previous generation workhorse model.
-  4. gpt-6-luna             Fast and affordable model for easier tasks.
-  5. gpt-5.6-sol            Older generation workhorse model.
-  6. gpt-5.6-terra          Older balanced model for straightforward work.
-  7. gpt-5.6-luna           Older fast and efficient model.
-  8. gpt-5.5                Legacy coding model.
+  1. gpt-6.3-astra (default)  Our most capable and intuitive model.
+  2. gpt-6.2-sol              Fast, go-to model for coding and everyday work.
+  3. gpt-6.2-astra            Our most capable model for complex coding and
+                              professional work.
+  4. gpt-6.1-terra            GPT-6.1 Terra Codex model.
+› 5. gpt-6.1-sol (current)    Latest workhorse model for coding and everyday
+                              work.
+  6. gpt-6-astra              Frontier intelligence for the most demanding
+                              work.
+  7. gpt-6-sol                Previous generation workhorse model.
+  8. gpt-6-luna               Fast and affordable model for easier tasks.
 
   Press enter to confirm or esc to go back

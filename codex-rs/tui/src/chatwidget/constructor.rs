@@ -120,6 +120,7 @@ impl ChatWidget {
             has_chatgpt_account,
             has_codex_backend_auth,
             model_catalog,
+            previous_persistent_effort: None,
             session_telemetry,
             session_header: SessionHeader::new(header_model),
             initial_user_message,

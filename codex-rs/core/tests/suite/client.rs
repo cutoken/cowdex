@@ -409,8 +409,10 @@ async fn sends_local_audio_to_responses() -> anyhow::Result<()> {
     )
     .await;
     let codex = test_codex()
-        .with_model_info_override("gpt-5.5", |model_info| {
-            model_info.input_modalities.push(InputModality::Audio);
+        .with_config(|config| {
+            config.model_catalog = Some(codex_models_manager::bundled_models_response().unwrap());
+            config.model = Some("gpt-6.3-astra".into());
+            config.model_reasoning_effort = Some(ReasoningEffort::Persistent);
         })
         .build(&server)
         .await?
@@ -426,8 +428,15 @@ async fn sends_local_audio_to_responses() -> anyhow::Result<()> {
         .await?;
     wait_for_event(&codex, |event| matches!(event, EventMsg::TurnComplete(_))).await;
 
-    let user_message = response_mock
-        .single_request()
+    let request = response_mock.single_request();
+    let body = request.body_json();
+    assert_eq!(body["model"], "gpt-6.3-astra");
+    assert_eq!(body["reasoning"]["effort"], "disabled");
+    let context = body["input"].to_string();
+    assert!(context.contains("<persistent_mode>"));
+    assert!(context.contains("<persistent_turn_budget>"));
+    assert!(!context.contains("{{ deadline }}"));
+    let user_message = request
         .input()
         .into_iter()
         .rev()

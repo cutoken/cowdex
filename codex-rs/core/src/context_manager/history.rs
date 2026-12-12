@@ -347,6 +347,8 @@ impl ContextManager {
                             content,
                             ContentItem::InputText { text }
                                 if ModelSwitchInstructions::matches_text(text)
+                                    || crate::context::world_state::PersistentModeState::matches_text(text)
+                                    || crate::context::world_state::PersistentBudget::matches_text(text)
                         )
                     });
                     !content.is_empty()

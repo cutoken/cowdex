@@ -161,6 +161,93 @@ impl ChatWidget {
         true
     }
 
+    pub(super) fn toggle_persistent_effort(&mut self) {
+        let supported = |preset: &ModelPreset| {
+            preset
+                .supported_reasoning_efforts
+                .iter()
+                .any(|v| v.effort == ReasoningEffortConfig::Persistent)
+        };
+        let Some(preset) = self.current_model_preset().filter(supported) else {
+            let eligible = self
+                .model_catalog
+                .try_list_models()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(supported)
+                .collect::<Vec<_>>();
+            if eligible.is_empty() {
+                self.add_info_message(
+                    "No available model supports Persistent reasoning.".into(),
+                    None,
+                );
+            } else {
+                let in_plan = self.active_mode_kind() == ModeKind::Plan;
+                let items = eligible
+                    .into_iter()
+                    .filter(|model| model.show_in_picker)
+                    .map(|preset| {
+                        let model = preset.model;
+                        super::SelectionItem {
+                            name: model.clone(),
+                            actions: vec![Box::new(move |tx| {
+                                tx.send(AppEvent::UpdateModel(model.clone()));
+                                let effort = Some(ReasoningEffortConfig::Persistent);
+                                tx.send(if in_plan {
+                                    AppEvent::UpdatePlanModeReasoningEffort(effort)
+                                } else {
+                                    AppEvent::UpdateReasoningEffort(effort)
+                                });
+                            })],
+                            dismiss_on_select: true,
+                            ..Default::default()
+                        }
+                    })
+                    .collect();
+                self.bottom_pane
+                    .show_selection_view(super::SelectionViewParams {
+                        title: Some("Select a model for Persistent reasoning".into()),
+                        items,
+                        footer_hint: Some(self.bottom_pane.standard_popup_hint_line()),
+                        ..Default::default()
+                    });
+            }
+            return;
+        };
+        let current = self.effective_reasoning_effort();
+        let next = if current == Some(ReasoningEffortConfig::Persistent) {
+            self.previous_persistent_effort
+                .take()
+                .filter(|old| {
+                    preset
+                        .supported_reasoning_efforts
+                        .iter()
+                        .any(|v| &v.effort == old)
+                })
+                .or_else(|| {
+                    Some(preset.default_reasoning_effort)
+                        .filter(|e| *e != ReasoningEffortConfig::Persistent)
+                })
+                .or_else(|| {
+                    preset
+                        .supported_reasoning_efforts
+                        .into_iter()
+                        .map(|v| v.effort)
+                        .find(|e| *e != ReasoningEffortConfig::Persistent)
+                })
+        } else {
+            self.previous_persistent_effort = current;
+            Some(ReasoningEffortConfig::Persistent)
+        };
+        if self.active_mode_kind() == ModeKind::Plan {
+            self.app_event_tx
+                .send(AppEvent::UpdatePlanModeReasoningEffort(next));
+        } else {
+            self.app_event_tx
+                .send(AppEvent::UpdateReasoningEffort(next));
+        }
+    }
+
     fn current_model_preset(&self) -> Option<ModelPreset> {
         let current_model = self.current_model();
         self.model_catalog

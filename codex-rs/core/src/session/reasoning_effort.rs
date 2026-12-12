@@ -31,7 +31,7 @@ impl Session {
             return;
         };
         // Keep durable updates bounded to known backend modes.
-        if matches!(&effort, ReasoningEffort::Custom(_)) {
+        if matches!(&effort, ReasoningEffort::Custom(value) if value != "disabled") {
             return;
         }
         let unchanged = {

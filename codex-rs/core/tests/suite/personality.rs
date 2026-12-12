@@ -633,6 +633,8 @@ async fn remote_model_friendly_personality_instructions_with_feature() -> anyhow
         default_service_tier: None,
         upgrade: None,
         model_messages: Some(ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: Some("Base instructions\n{{ personality }}\n".to_string()),
             instructions_variables: Some(ModelInstructionsVariables {
                 personality_default: Some(default_personality_message.to_string()),
@@ -758,6 +760,8 @@ async fn user_turn_personality_remote_model_template_includes_update_message() -
         default_service_tier: None,
         upgrade: None,
         model_messages: Some(ModelMessages {
+            persistent_turn_budget: None,
+            persistent_instructions: None,
             instructions_template: Some("Base instructions\n{{ personality }}\n".to_string()),
             instructions_variables: Some(ModelInstructionsVariables {
                 personality_default: None,

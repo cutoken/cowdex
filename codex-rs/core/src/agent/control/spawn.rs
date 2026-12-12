@@ -107,6 +107,7 @@ fn retain_forked_developer_message(item: &mut ResponseItem, usage_hint_texts: &[
 
         !(MultiAgentRoleInstructions::matches_text(text)
             || MultiAgentModeInstructions::matches_text(text)
+            || crate::context::world_state::PersistentModeState::matches_text(text)
             || CurrentTimeReminder::matches_text(text)
             || usage_hint_texts
                 .iter()
